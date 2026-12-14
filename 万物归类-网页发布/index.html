@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#211914" />
+  <title>万物归类 · 平面版</title>
+  <style>
+    :root {
+      --ink: #2b211b;
+      --ink-soft: #6f5b4d;
+      --cream: #fff8ec;
+      --orange-deep: #c95438;
+      --gold: #f0bd63;
+      --green: #6d8f71;
+      --shadow: 0 24px 70px rgba(18, 12, 9, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(196, 123, 76, 0.24), transparent 32%),
+        radial-gradient(circle at 82% 84%, rgba(112, 139, 104, 0.22), transparent 38%),
+        linear-gradient(145deg, #2c211a, #120e0c 72%);
+      overscroll-behavior: none;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:disabled {
+      cursor: default;
+    }
+
+    .phone {
+      width: min(430px, 92vw, calc(92vh * 9 / 16));
+      aspect-ratio: 9 / 16;
+      max-height: 94vh;
+      padding: 9px;
+      border-radius: 38px;
+      background: linear-gradient(150deg, #4a392e, #17110e 42%, #2c211b);
+      box-shadow:
+        0 2px 0 rgba(255, 255, 255, 0.12) inset,
+        0 30px 80px rgba(0, 0, 0, 0.56);
+    }
+
+    .game-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      isolation: isolate;
+      border-radius: 30px;
+      background:
+        radial-gradient(circle at 78% 18%, rgba(241, 189, 99, 0.16), transparent 22%),
+        radial-gradient(circle at 18% 78%, rgba(109, 143, 113, 0.2), transparent 28%),
+        linear-gradient(165deg, #35261e 0%, #211914 46%, #15100d 100%);
+    }
+
+    .bg-orb {
+      position: absolute;
+      z-index: 1;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(22px);
+      opacity: 0.55;
+    }
+
+    .orb-a {
+      width: 190px;
+      height: 190px;
+      top: 6%;
+      right: -70px;
+      background: rgba(226, 126, 84, 0.4);
+    }
+
+    .orb-b {
+      width: 160px;
+      height: 160px;
+      left: -70px;
+      bottom: 21%;
+      background: rgba(112, 143, 106, 0.38);
+    }
+
+    .orb-c {
+      width: 120px;
+      height: 120px;
+      right: 15%;
+      bottom: 8%;
+      background: rgba(238, 188, 99, 0.18);
+    }
+
+    #scene {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 46%, transparent 35%, rgba(11, 8, 6, 0.24) 76%, rgba(8, 6, 5, 0.68) 100%);
+    }
+
+    .grain {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0.16;
+      background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.08) 0, rgba(255, 255, 255, 0.08) 1px, transparent 1px, transparent 3px);
+      mix-blend-mode: soft-light;
+    }
+
+    .hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding: max(13px, env(safe-area-inset-top)) 13px 0;
+      pointer-events: none;
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .level-pill {
+      min-width: 106px;
+      padding: 7px 12px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      background: rgba(35, 26, 21, 0.76);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+      backdrop-filter: blur(14px);
+    }
+
+    .level-pill .level-index {
+      display: block;
+      color: var(--gold);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+    }
+
+    .level-pill .level-name {
+      display: block;
+      margin-top: 2px;
+      color: #fff8ec;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .hud-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 13px;
+      color: rgba(255, 248, 236, 0.8);
+      background: rgba(35, 26, 21, 0.66);
+      font-size: 19px;
+      line-height: 1;
+      backdrop-filter: blur(10px);
+    }
+
+    .timer {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      flex: 0 0 54px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 50%;
+      background: rgba(35, 26, 21, 0.78);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(12px);
+    }
+
+    .timer svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .timer circle {
+      fill: none;
+      stroke-width: 4.5;
+    }
+
+    .timer-bg {
+      stroke: rgba(255, 255, 255, 0.14);
+    }
+
+    .timer-ring {
+      stroke: var(--gold);
+      stroke-linecap: round;
+      stroke-dasharray: 125.66;
+      stroke-dashoffset: 0;
+      transition: stroke 0.2s ease, stroke-dashoffset 0.08s linear;
+    }
+
+    .timer-text {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #fff8ec;
+      font-size: 16px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer.danger .timer-ring {
+      stroke: #ff806d;
+    }
+
+    .timer.danger {
+      animation: timer-pulse 0.62s ease-in-out infinite alternate;
+    }
+
+    @keyframes timer-pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    .task-card {
+      margin-top: 9px;
+      padding: 10px 11px 11px;
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(255, 250, 241, 0.96), rgba(241, 223, 197, 0.94));
+      box-shadow: 0 14px 34px rgba(23, 15, 11, 0.23);
+      backdrop-filter: blur(16px);
+      pointer-events: auto;
+    }
+
+    .task-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--ink-soft);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+    }
+
+    .task-head span:last-child {
+      letter-spacing: 0;
+      font-weight: 700;
+    }
+
+    .task-main {
+      margin-top: 4px;
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .task-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .task-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 9px;
+      border: 1px solid rgba(144, 101, 70, 0.12);
+      border-radius: 10px;
+      color: #60493a;
+      background: rgba(255, 255, 255, 0.55);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .task-chip .count {
+      color: var(--orange-deep);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .task-chip.done {
+      color: #3f6747;
+      border-color: rgba(86, 135, 95, 0.18);
+      background: rgba(212, 234, 209, 0.82);
+    }
+
+    .task-chip.done .count {
+      color: #3f6747;
+    }
+
+    .current-order {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 3px;
+    }
+
+    .eyebrow {
+      display: block;
+      color: var(--orange-deep);
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.13em;
+    }
+
+    .order-title {
+      margin-top: 1px;
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 950;
+      letter-spacing: -0.02em;
+    }
+
+    .order-title b {
+      color: var(--orange-deep);
+    }
+
+    .order-count {
+      color: var(--orange-deep);
+      font-size: 13px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .scene-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 174px;
+      z-index: 14;
+      transform: translateX(-50%);
+      padding: 5px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      color: rgba(255, 248, 236, 0.66);
+      background: rgba(32, 24, 19, 0.45);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+    }
+
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 230px;
+      z-index: 45;
+      width: max-content;
+      max-width: calc(100% - 36px);
+      padding: 9px 13px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      color: #fff8ec;
+      background: rgba(39, 29, 23, 0.92);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.35;
+      text-align: center;
+      opacity: 0;
+      transform: translate(-50%, 8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .dock {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      padding: 22px 13px max(12px, env(safe-area-inset-bottom));
+      background: linear-gradient(180deg, rgba(28, 21, 17, 0) 0%, rgba(28, 21, 17, 0.82) 26%, rgba(23, 17, 14, 0.97) 100%);
+    }
+
+    .selection-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 51px;
+      padding: 6px 8px;
+      overflow-x: auto;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      background: rgba(255, 248, 236, 0.075);
+      scrollbar-width: none;
+    }
+
+    .selection-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .selection-empty {
+      padding-left: 3px;
+      color: rgba(255, 248, 236, 0.48);
+      font-size: 10px;
+      font-weight: 650;
+    }
+
+    .sel-thumb {
+      display: grid;
+      place-items: center;
+      width: 37px;
+      height: 37px;
+      flex: 0 0 37px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      border-radius: 10px;
+      background: rgba(255, 248, 236, 0.9);
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.2);
+      font-size: 23px;
+    }
+
+    .sel-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .selection-count {
+      margin-left: auto;
+      padding: 4px 7px;
+      flex: 0 0 auto;
+      border-radius: 7px;
+      color: rgba(255, 248, 236, 0.76);
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 9px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dock-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .tool-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 52px;
+      padding: 8px 12px;
+      flex: 0 0 42%;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 15px;
+      color: #fff8ec;
+      background: linear-gradient(145deg, rgba(78, 59, 46, 0.98), rgba(40, 30, 24, 0.98));
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      text-align: left;
+    }
+
+    .tool-btn:disabled {
+      opacity: 0.42;
+    }
+
+    .tool-icon {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      flex: 0 0 30px;
+      border: 1px solid rgba(240, 189, 99, 0.35);
+      border-radius: 50%;
+      color: var(--gold);
+      background: rgba(240, 189, 99, 0.08);
+      font-size: 17px;
+    }
+
+    .tool-copy b {
+      display: block;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .tool-copy small {
+      display: block;
+      margin-top: 1px;
+      color: rgba(255, 248, 236, 0.5);
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .submit-btn {
+      min-height: 52px;
+      flex: 1;
+      border: 0;
+      border-radius: 15px;
+      color: #2d211a;
+      background: linear-gradient(135deg, #f5c56e 0%, #ec9a5c 48%, #e57050 100%);
+      box-shadow: 0 8px 22px rgba(229, 112, 80, 0.28), 0 1px 0 rgba(255, 255, 255, 0.45) inset;
+      font-size: 16px;
+      font-weight: 950;
+      letter-spacing: 0.03em;
+    }
+
+    .submit-btn:disabled {
+      color: rgba(255, 248, 236, 0.38);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: none;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
+      background: rgba(24, 18, 14, 0.7);
+      backdrop-filter: blur(17px);
+    }
+
+    .overlay.hidden,
+    .hidden {
+      display: none !important;
+    }
+
+    .start-card,
+    .result-card {
+      width: 100%;
+      max-height: 100%;
+      overflow-y: auto;
+      padding: 22px 19px 19px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 27px;
+      background:
+        radial-gradient(circle at 88% 6%, rgba(240, 189, 99, 0.26), transparent 23%),
+        linear-gradient(155deg, #fffaf0 0%, #f5e6d0 58%, #ecd3b2 100%);
+      box-shadow: var(--shadow);
+      scrollbar-width: none;
+      animation: card-in 0.34s cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+
+    .start-card::-webkit-scrollbar,
+    .result-card::-webkit-scrollbar {
+      display: none;
+    }
+
+    @keyframes card-in {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      flex: 0 0 52px;
+      border: 1px solid rgba(108, 75, 51, 0.12);
+      border-radius: 17px;
+      color: #fff8ec;
+      background:
+        radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.35), transparent 24%),
+        linear-gradient(145deg, #e78a5f, #c8573d);
+      box-shadow: 0 10px 22px rgba(184, 82, 56, 0.25);
+      font-size: 22px;
+      font-weight: 950;
+    }
+
+    .brand-copy {
+      flex: 1;
+    }
+
+    .brand-kicker {
+      color: var(--orange-deep);
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+    }
+
+    .brand-title {
+      margin: 2px 0 0;
+      color: var(--ink);
+      font-size: 28px;
+      font-weight: 950;
+      line-height: 1.08;
+      letter-spacing: -0.05em;
+    }
+
+    .brand-subtitle {
+      margin: 5px 0 0;
+      color: #806959;
+      font-size: 11px;
+      font-weight: 650;
+      line-height: 1.5;
+    }
+
+    .rule-list {
+      display: grid;
+      gap: 7px;
+      margin: 17px 0 15px;
+    }
+
+    .rule-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 10px;
+      border: 1px solid rgba(117, 84, 59, 0.09);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.47);
+    }
+
+    .rule-index {
+      display: grid;
+      place-items: center;
+      width: 21px;
+      height: 21px;
+      flex: 0 0 21px;
+      border-radius: 7px;
+      color: #fff8ec;
+      background: #3c2d24;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .rule-item p {
+      margin: 1px 0 0;
+      color: #624d3f;
+      font-size: 11px;
+      font-weight: 650;
+      line-height: 1.48;
+    }
+
+    .rule-item b {
+      color: var(--ink);
+      font-weight: 900;
+    }
+
+    .asset-summary {
+      display: grid;
+      gap: 4px;
+      margin-top: 11px;
+      padding: 10px 11px;
+      border: 1px solid rgba(98, 128, 91, 0.18);
+      border-radius: 13px;
+      color: #5e7560;
+      background: rgba(217, 234, 211, 0.62);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .asset-summary b {
+      color: #36583d;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .asset-summary .warn {
+      color: #9a6536;
+    }
+
+    .asset-summary .good {
+      color: #3f714c;
+    }
+
+    .button-stack {
+      display: grid;
+      gap: 8px;
+      margin-top: 13px;
+    }
+
+    .btn-primary,
+    .btn-secondary,
+    .btn-ghost {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-primary {
+      border: 0;
+      color: #2d211a;
+      background: linear-gradient(135deg, #f5c56e, #ec9a5c 52%, #e57050);
+      box-shadow: 0 10px 22px rgba(219, 103, 74, 0.24);
+    }
+
+    .btn-secondary {
+      border: 1px solid rgba(75, 53, 39, 0.14);
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.52);
+    }
+
+    .btn-ghost {
+      min-height: 34px;
+      border: 0;
+      color: #8a6d58;
+      background: transparent;
+      font-size: 10px;
+    }
+
+    .btn-primary:disabled,
+    .btn-secondary:disabled {
+      opacity: 0.45;
+    }
+
+    .import-hint {
+      margin: 10px 1px 0;
+      color: #937967;
+      font-size: 9px;
+      font-weight: 650;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .result-card {
+      text-align: center;
+    }
+
+    .result-kicker {
+      color: var(--orange-deep);
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+    }
+
+    .result-icon {
+      display: grid;
+      place-items: center;
+      width: 62px;
+      height: 62px;
+      margin: 12px auto 9px;
+      border-radius: 22px;
+      color: #2d211a;
+      background: linear-gradient(145deg, #f4c76f, #e78a5f);
+      box-shadow: 0 14px 28px rgba(207, 110, 75, 0.24);
+      font-size: 28px;
+      font-weight: 950;
+    }
+
+    .result-card.lose .result-icon {
+      color: #fff8ec;
+      background: linear-gradient(145deg, #6c5b50, #362921);
+      box-shadow: 0 14px 28px rgba(40, 27, 20, 0.24);
+    }
+
+    .result-title {
+      margin: 0;
+      color: var(--ink);
+      font-size: 25px;
+      font-weight: 950;
+      letter-spacing: -0.04em;
+    }
+
+    .result-text {
+      margin: 7px auto 0;
+      max-width: 250px;
+      color: #7d6554;
+      font-size: 11px;
+      font-weight: 650;
+      line-height: 1.6;
+    }
+
+    .result-stats {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 15px 0 3px;
+    }
+
+    .stat {
+      min-width: 78px;
+      padding: 8px 10px;
+      border: 1px solid rgba(113, 81, 56, 0.1);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .stat b {
+      display: block;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 950;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 1px;
+      color: #937967;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .loading-card {
+      width: 100%;
+      max-width: 280px;
+      padding: 24px 20px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 22px;
+      color: #fff8ec;
+      background: rgba(42, 31, 25, 0.92);
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      margin: 0 auto 13px;
+      border: 3px solid rgba(255, 248, 236, 0.14);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-title {
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .loading-detail {
+      margin-top: 5px;
+      color: rgba(255, 248, 236, 0.56);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .loading-track {
+      height: 5px;
+      margin-top: 13px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .loading-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #f5c56e, #e87351);
+      transition: width 0.18s ease;
+    }
+
+    .boot-error {
+      text-align: center;
+    }
+
+    #folderInput {
+      display: none;
+    }
+
+    @media (max-width: 540px) {
+      body {
+        display: block;
+      }
+
+      .phone {
+        width: 100vw;
+        height: 100dvh;
+        max-height: none;
+        aspect-ratio: auto;
+        padding: 0;
+        border-radius: 0;
+        background: #17110e;
+        box-shadow: none;
+      }
+
+      .game-shell {
+        border-radius: 0;
+      }
+    }
+
+    @media (max-height: 720px) {
+      .task-card {
+        margin-top: 6px;
+        padding: 8px 10px 9px;
+      }
+
+      .task-main,
+      .order-title {
+        font-size: 17px;
+      }
+
+      .scene-hint {
+        bottom: 160px;
+      }
+
+      .dock {
+        padding-top: 15px;
+      }
+
+      .selection-strip {
+        min-height: 45px;
+      }
+
+      .sel-thumb {
+        width: 33px;
+        height: 33px;
+        flex-basis: 33px;
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div id="gameShell" class="game-shell">
+      <div class="bg-orb orb-a"></div>
+      <div class="bg-orb orb-b"></div>
+      <div class="bg-orb orb-c"></div>
+      <canvas id="scene"></canvas>
+      <div class="vignette"></div>
+      <div class="grain"></div>
+
+      <header class="hud">
+        <div class="hud-row">
+          <div class="level-pill">
+            <span id="levelIndex" class="level-index">第 1 关</span>
+            <span id="levelName" class="level-name">找物练习</span>
+          </div>
+          <div class="hud-tools">
+            <button id="restartBtn" class="icon-btn" type="button" aria-label="重开本关">↻</button>
+            <div id="timer" class="timer">
+              <svg viewBox="0 0 52 52" aria-hidden="true">
+                <circle class="timer-bg" cx="26" cy="26" r="20"></circle>
+                <circle id="timerRing" class="timer-ring" cx="26" cy="26" r="20"></circle>
+              </svg>
+              <span id="timerText" class="timer-text">20</span>
+            </div>
+          </div>
+        </div>
+        <section class="task-card">
+          <div class="task-head">
+            <span id="taskTitle">这次要找</span>
+            <span id="taskHint">按件数计时</span>
+          </div>
+          <div id="taskBody"></div>
+        </section>
+      </header>
+
+      <div id="sceneHint" class="scene-hint">点一下桌上的东西</div>
+      <div id="toast" class="toast"></div>
+
+      <footer class="dock">
+        <div id="selectionStrip" class="selection-strip">
+          <span class="selection-empty">点桌面上的东西，它会自己跳进来</span>
+        </div>
+        <div class="dock-row">
+          <button id="eyeBtn" class="tool-btn" type="button">
+            <span class="tool-icon">◉</span>
+            <span class="tool-copy">
+              <b>火眼金睛</b>
+              <small id="eyeCount">照一下，亮的是答案</small>
+            </span>
+          </button>
+          <button id="submitBtn" class="submit-btn" type="button">交上去</button>
+        </div>
+      </footer>
+
+      <div id="startScreen" class="overlay">
+        <div class="start-card">
+          <div class="brand-row">
+            <div class="brand-mark">寻</div>
+            <div class="brand-copy">
+              <div class="brand-kicker">归类 · 找物 · 分配</div>
+              <h1 class="brand-title">万物归类</h1>
+              <p class="brand-subtitle">找东西，顺便决定谁先被交出去。</p>
+            </div>
+          </div>
+
+          <div class="rule-list">
+            <div class="rule-item">
+              <span class="rule-index">1</span>
+              <p>点一下桌上的东西，它会自己跳进收集栏，很主动。</p>
+            </div>
+            <div class="rule-item">
+              <span class="rule-index">2</span>
+              <p>凑够数量后点 <b>交上去</b>。找 3 件给 20 秒，找 4 件给 25 秒。</p>
+            </div>
+            <div class="rule-item">
+              <span class="rule-index">3</span>
+              <p>第二关一次只出一题，<b>把桌上的东西全找完</b>才算赢。</p>
+            </div>
+          </div>
+
+          <div id="assetSummary" class="asset-summary hidden"></div>
+
+          <div class="button-stack">
+            <button id="demoBtn" class="btn-primary" type="button">开始第一关</button>
+            <button id="demoLevel2Btn" class="btn-secondary" type="button">直接玩第二关</button>
+            <button id="startImportedBtn" class="btn-secondary hidden" type="button">拿这些开一把</button>
+            <button id="importBtn" class="btn-ghost" type="button">导入其他素材</button>
+          </div>
+
+          <p class="import-hint">
+            两关默认使用自带素材，不用手动导入。导入其他素材时，子文件夹可以表示重叠分类，例如 <b>食物/水果/</b>。
+          </p>
+        </div>
+      </div>
+
+      <div id="resultScreen" class="overlay hidden">
+        <div id="resultCard" class="result-card">
+          <div id="resultKicker" class="result-kicker">稳稳拿下</div>
+          <div id="resultIcon" class="result-icon">✓</div>
+          <h2 id="resultTitle" class="result-title">桌面清空</h2>
+          <p id="resultText" class="result-text"></p>
+          <div class="result-stats">
+            <div class="stat">
+              <b id="resultOrders">0</b>
+              <span id="resultOrdersLabel">搞定次数</span>
+            </div>
+            <div class="stat">
+              <b id="resultTime">0 秒</b>
+              <span>剩余时间</span>
+            </div>
+          </div>
+          <div class="button-stack">
+            <button id="resultPrimary" class="btn-primary" type="button">再来一把</button>
+            <button id="resultSecondary" class="btn-secondary" type="button">溜了溜了</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="loadingScreen" class="overlay hidden">
+        <div class="loading-card">
+          <div class="spinner"></div>
+          <div id="loadingTitle" class="loading-title">正在整理素材</div>
+          <div id="loadingDetail" class="loading-detail">0 / 0</div>
+          <div class="loading-track">
+            <div id="loadingBar" class="loading-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="bootError" class="overlay hidden">
+        <div class="loading-card boot-error">
+          <div class="loading-title">游戏画面没加载出来</div>
+          <div class="loading-detail">先检查网络，再刷新一下。</div>
+        </div>
+      </div>
+
+      <input id="folderInput" type="file" webkitdirectory directory multiple accept="image/*" />
+    </div>
+  </div>
+
+  <script>
+    window.setTimeout(function () {
+      if (!window.__gameBooted) {
+        document.getElementById("bootError").classList.remove("hidden");
+      }
+    }, 5000);
+  </script>
+
+  <script type="text/plain" id="third-party-notices">
+Third-party notices: Three.js (MIT)
+Copyright 2010-2026 Three.js Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+</script>
+<script src="./engine.js"></script>
+<script src="./assets-1.js"></script>
+<script src="./assets-2.js"></script>
+<script src="./assets-3.js"></script>
+<script src="./assets-4.js"></script>
+<script src="./assets-5.js"></script>
+<script src="./assets-6.js"></script>
+<script src="./assets-7.js"></script>
+<script>
+(() => {
+"use strict";
+
+
+    const $ = (id) => document.getElementById(id);
+    const dom = {
+      shell: $("gameShell"),
+      canvas: $("scene"),
+      levelIndex: $("levelIndex"),
+      levelName: $("levelName"),
+      timer: $("timer"),
+      timerText: $("timerText"),
+      timerRing: $("timerRing"),
+      taskTitle: $("taskTitle"),
+      taskHint: $("taskHint"),
+      taskBody: $("taskBody"),
+      sceneHint: $("sceneHint"),
+      toast: $("toast"),
+      selectionStrip: $("selectionStrip"),
+      eyeBtn: $("eyeBtn"),
+      eyeCount: $("eyeCount"),
+      submitBtn: $("submitBtn"),
+      restartBtn: $("restartBtn"),
+      startScreen: $("startScreen"),
+      resultScreen: $("resultScreen"),
+      resultCard: $("resultCard"),
+      resultKicker: $("resultKicker"),
+      resultIcon: $("resultIcon"),
+      resultTitle: $("resultTitle"),
+      resultText: $("resultText"),
+      resultOrders: $("resultOrders"),
+      resultOrdersLabel: $("resultOrdersLabel"),
+      resultTime: $("resultTime"),
+      resultPrimary: $("resultPrimary"),
+      resultSecondary: $("resultSecondary"),
+      loadingScreen: $("loadingScreen"),
+      loadingDetail: $("loadingDetail"),
+      loadingBar: $("loadingBar"),
+      bootError: $("bootError"),
+      folderInput: $("folderInput"),
+      importBtn: $("importBtn"),
+      startImportedBtn: $("startImportedBtn"),
+      demoBtn: $("demoBtn"),
+      demoLevel2Btn: $("demoLevel2Btn"),
+      assetSummary: $("assetSummary")
+    };
+
+    const RING_LENGTH = 2 * Math.PI * 20;
+    const timeForItems = (count) => 5 * (count + 1);
+    const state = {
+      level: 1,
+      mode: "menu",
+      timeLeft: timeForItems(3),
+      maxTime: timeForItems(3),
+      deadline: 0,
+      selected: new Set(),
+      items: [],
+      levelItemCount: 0,
+      tasks: [],
+      order: null,
+      orderIndex: 0,
+      lastLevel1Pair: null,
+      lastLevel2OpeningTag: null,
+      toolUses: 2,
+      highlightTime: 0,
+      demoLibrary: [],
+      bundledLibrary: [],
+      importedLibrary: [],
+      activeLibrary: [],
+      resultPrimaryAction: null,
+      resultSecondaryAction: null,
+      removing: []
+    };
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+    camera.up.set(0, 0, -1);
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas: dom.canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance"
+    });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+    const view = {
+      target: new THREE.Vector3(0, 0, 0),
+      baseWidth: 7.2,
+      panLimitX: 0.7,
+      panLimitZ: 0.7,
+      zoom: 1
+    };
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const itemRoot = new THREE.Group();
+    scene.add(itemRoot);
+    const hitMeshes = [];
+    let nextAssetId = 1;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 2.2));
+    const keyLight = new THREE.DirectionalLight(0xfff1dc, 2.3);
+    keyLight.position.set(-5, 12, 7);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0xffb36b, 1.35);
+    rimLight.position.set(7, 5, -7);
+    scene.add(rimLight);
+
+    function roundedPath(ctx, x, y, width, height, radius) {
+      const r = Math.min(radius, width / 2, height / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + width, y, x + width, y + height, r);
+      ctx.arcTo(x + width, y + height, x, y + height, r);
+      ctx.arcTo(x, y + height, x, y, r);
+      ctx.arcTo(x, y, x + width, y, r);
+      ctx.closePath();
+    }
+
+    function canvasTexture(canvas) {
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      return texture;
+    }
+
+    function makeTableTexture() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1024;
+      canvas.height = 1024;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, 1024, 1024);
+
+      ctx.save();
+      ctx.shadowColor = "rgba(10, 6, 4, 0.48)";
+      ctx.shadowBlur = 54;
+      ctx.shadowOffsetY = 20;
+      roundedPath(ctx, 54, 48, 916, 916, 126);
+      ctx.fillStyle = "#6e422e";
+      ctx.fill();
+      ctx.restore();
+
+      const wood = ctx.createLinearGradient(80, 80, 930, 940);
+      wood.addColorStop(0, "#a36a49");
+      wood.addColorStop(0.36, "#875338");
+      wood.addColorStop(0.7, "#76452f");
+      wood.addColorStop(1, "#5f3829");
+      roundedPath(ctx, 66, 60, 892, 892, 116);
+      ctx.fillStyle = wood;
+      ctx.fill();
+
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = "rgba(255, 221, 180, 0.12)";
+      roundedPath(ctx, 78, 72, 868, 868, 106);
+      ctx.stroke();
+
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(54, 28, 18, 0.22)";
+      roundedPath(ctx, 99, 93, 826, 826, 91);
+      ctx.stroke();
+
+      for (let i = 0; i < 74; i += 1) {
+        const y = 99 + i * 11.2 + Math.sin(i * 1.8) * 2;
+        ctx.beginPath();
+        ctx.moveTo(110, y);
+        for (let x = 110; x <= 910; x += 32) {
+          ctx.lineTo(x, y + Math.sin(x * 0.018 + i * 0.54) * 3.2);
+        }
+        ctx.strokeStyle = i % 3 === 0 ? "rgba(255, 221, 184, 0.055)" : "rgba(48, 22, 13, 0.045)";
+        ctx.lineWidth = i % 3 === 0 ? 2.2 : 1.4;
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < 680; i += 1) {
+        const x = 90 + Math.random() * 840;
+        const y = 90 + Math.random() * 840;
+        ctx.fillStyle = Math.random() > 0.48 ? "rgba(255, 232, 199, 0.05)" : "rgba(42, 19, 11, 0.04)";
+        ctx.fillRect(x, y, 1.6 + Math.random() * 2.2, 1.1 + Math.random() * 1.8);
+      }
+
+      const light = ctx.createRadialGradient(360, 260, 20, 360, 260, 610);
+      light.addColorStop(0, "rgba(255, 236, 204, 0.18)");
+      light.addColorStop(0.6, "rgba(255, 236, 204, 0.03)");
+      light.addColorStop(1, "rgba(40, 18, 11, 0.12)");
+      roundedPath(ctx, 66, 60, 892, 892, 116);
+      ctx.fillStyle = light;
+      ctx.fill();
+
+      return canvasTexture(canvas);
+    }
+
+    function makeShadowTexture() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, 512, 512);
+      const shade = ctx.createRadialGradient(256, 256, 14, 256, 256, 225);
+      shade.addColorStop(0, "rgba(31, 16, 9, 0.5)");
+      shade.addColorStop(0.58, "rgba(31, 16, 9, 0.2)");
+      shade.addColorStop(1, "rgba(31, 16, 9, 0)");
+      ctx.fillStyle = shade;
+      ctx.beginPath();
+      ctx.arc(256, 256, 225, 0, Math.PI * 2);
+      ctx.fill();
+      return canvasTexture(canvas);
+    }
+
+    function makeGlowTexture() {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, 512, 512);
+      const glow = ctx.createRadialGradient(256, 256, 148, 256, 256, 250);
+      glow.addColorStop(0, "rgba(255, 211, 114, 0)");
+      glow.addColorStop(0.52, "rgba(255, 211, 114, 0)");
+      glow.addColorStop(0.66, "rgba(255, 211, 114, 0.82)");
+      glow.addColorStop(0.79, "rgba(255, 193, 82, 0.38)");
+      glow.addColorStop(1, "rgba(255, 193, 82, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, 512, 512);
+      return canvasTexture(canvas);
+    }
+
+    function makeEmojiTexture(emoji) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, 512, 512);
+      ctx.font = '300px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(emoji, 256, 278);
+      return canvasTexture(canvas);
+    }
+
+    const tableTexture = makeTableTexture();
+    const shadowTexture = makeShadowTexture();
+    const glowTexture = makeGlowTexture();
+
+    const table = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 24),
+      new THREE.MeshStandardMaterial({
+        map: tableTexture,
+        transparent: true,
+        roughness: 0.82,
+        metalness: 0
+      })
+    );
+    table.rotation.x = -Math.PI / 2;
+    table.position.y = -0.02;
+    table.renderOrder = -2;
+    scene.add(table);
+
+    const itemGeometry = new THREE.PlaneGeometry(1, 1);
+    const shadowMaterial = new THREE.MeshBasicMaterial({
+      map: shadowTexture,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.62,
+      side: THREE.DoubleSide
+    });
+    const glowMaterial = new THREE.MeshBasicMaterial({
+      map: glowTexture,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      color: 0xffd479,
+      opacity: 0.92,
+      side: THREE.DoubleSide
+    });
+    const hitMaterial = new THREE.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+
+    const sampleTypes = [
+      { name: "苹果", emoji: "🍎", tags: ["食物", "水果"], count: 3 },
+      { name: "香蕉", emoji: "🍌", tags: ["食物", "水果"], count: 3 },
+      { name: "橙子", emoji: "🍊", tags: ["食物", "水果"], count: 3 },
+      { name: "草莓", emoji: "🍓", tags: ["食物", "水果"], count: 3 },
+      { name: "面包", emoji: "🍞", tags: ["食物"], count: 6 },
+      { name: "蛋糕", emoji: "🍰", tags: ["食物"], count: 6 },
+      { name: "饼干", emoji: "🍪", tags: ["食物"], count: 6 },
+      { name: "寿司", emoji: "🍣", tags: ["食物"], count: 6 },
+      { name: "果汁", emoji: "🧃", tags: ["食物", "饮品"], count: 4 },
+      { name: "牛奶", emoji: "🥛", tags: ["食物", "饮品"], count: 4 },
+      { name: "咖啡", emoji: "☕", tags: ["食物", "饮品"], count: 4 },
+      { name: "女孩", emoji: "👧", tags: ["人物"], count: 6 },
+      { name: "男孩", emoji: "👦", tags: ["人物"], count: 6 },
+      { name: "阿姨", emoji: "👩", tags: ["人物"], count: 6 },
+      { name: "叔叔", emoji: "👨", tags: ["人物"], count: 6 },
+      { name: "蝴蝶发卡", emoji: "🎀", tags: ["发卡"], count: 6 },
+      { name: "珍珠发卡", emoji: "🪞", tags: ["发卡"], count: 6 },
+      { name: "星星发卡", emoji: "⭐", tags: ["发卡"], count: 6 },
+      { name: "数字一", emoji: "1️⃣", tags: ["数字"], count: 2 },
+      { name: "数字二", emoji: "2️⃣", tags: ["数字"], count: 2 },
+      { name: "数字三", emoji: "3️⃣", tags: ["数字"], count: 2 },
+      { name: "数字四", emoji: "4️⃣", tags: ["数字"], count: 2 },
+      { name: "数字五", emoji: "5️⃣", tags: ["数字"], count: 2 }
+    ];
+
+    function buildSampleLibrary() {
+      const library = [];
+      const cache = new Map();
+      for (const type of sampleTypes) {
+        let texture = cache.get(type.name);
+        if (!texture) {
+          texture = makeEmojiTexture(type.emoji);
+          cache.set(type.name, texture);
+        }
+        for (let index = 0; index < type.count; index += 1) {
+          library.push({
+            id: nextAssetId,
+            name: type.count > 1 ? `${type.name} ${index + 1}` : type.name,
+            tags: [...type.tags],
+            emoji: type.emoji,
+            texture,
+            thumb: null,
+            aspect: 1,
+            view: null
+          });
+          nextAssetId += 1;
+        }
+      }
+      return library;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function shuffle(list) {
+      const copy = [...list];
+      for (let index = copy.length - 1; index > 0; index -= 1) {
+        const swap = Math.floor(Math.random() * (index + 1));
+        [copy[index], copy[swap]] = [copy[swap], copy[index]];
+      }
+      return copy;
+    }
+
+    function pickRandom(list) {
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function getTagStats(library) {
+      const stats = new Map();
+      for (const item of library) {
+        for (const tag of item.tags) {
+          if (!stats.has(tag)) {
+            stats.set(tag, { items: [] });
+          }
+          stats.get(tag).items.push(item);
+        }
+      }
+      return stats;
+    }
+
+    function findOverlapPairs(library) {
+      const stats = getTagStats(library);
+      const tags = [...stats.keys()];
+      const pairs = [];
+      for (let first = 0; first < tags.length; first += 1) {
+        for (let second = first + 1; second < tags.length; second += 1) {
+          const tagA = tags[first];
+          const tagB = tags[second];
+          const both = library.filter((item) => item.tags.includes(tagA) && item.tags.includes(tagB));
+          if (!both.length) {
+            continue;
+          }
+          const aCount = stats.get(tagA).items.length;
+          const bCount = stats.get(tagB).items.length;
+          const parent = aCount >= bCount ? tagA : tagB;
+          const child = parent === tagA ? tagB : tagA;
+          const parentCount = Math.max(aCount, bCount);
+          const childCount = Math.min(aCount, bCount);
+          pairs.push({
+            a: parent,
+            b: child,
+            aCount: parentCount,
+            bCount: childCount,
+            aOnly: parentCount - both.length,
+            bothCount: both.length
+          });
+        }
+      }
+      pairs.sort((left, right) => {
+        if (right.bothCount !== left.bothCount) {
+          return right.bothCount - left.bothCount;
+        }
+        return right.aOnly - left.aOnly;
+      });
+      return pairs;
+    }
+
+    function makeLevel1Plan(library, lastPair) {
+      const entries = [...getTagStats(library)];
+      const pairs = [];
+      for (const [tagA, groupA] of entries) {
+        if (groupA.items.length < 2) {
+          continue;
+        }
+        for (const [tagB, groupB] of entries) {
+          if (tagA === tagB) {
+            continue;
+          }
+          const aOnly = groupA.items.filter((item) => !item.tags.includes(tagB));
+          const bOnly = groupB.items.filter((item) => !item.tags.includes(tagA));
+          if (aOnly.length >= 2 && bOnly.length) {
+            const key = JSON.stringify([tagA, tagB].sort());
+            pairs.push({ tagA, tagB, aOnly, bOnly, key });
+          }
+        }
+      }
+      if (!pairs.length) {
+        return { items: [] };
+      }
+      const differentPairs = pairs.filter(({ key }) => key !== lastPair);
+      const { tagA, tagB, aOnly, bOnly, key } = pickRandom(differentPairs.length ? differentPairs : pairs);
+      const needB = Math.min(pickRandom([1, 2]), bOnly.length);
+      const distractors = library.filter((item) => !item.tags.includes(tagA) && !item.tags.includes(tagB));
+      return {
+        items: shuffle([
+          ...shuffle(aOnly).slice(0, 2),
+          ...shuffle(bOnly).slice(0, needB),
+          ...shuffle(distractors).slice(0, 3 - needB)
+        ]),
+        tasks: [
+          { tag: tagA, need: 2 },
+          { tag: tagB, need: needB }
+        ],
+        pairKey: key
+      };
+    }
+
+    function makeLevel2Board(library) {
+      const count = Math.min(100, Math.max(5, Math.floor(library.length * 0.8)));
+      return shuffle(library).slice(0, count);
+    }
+
+    function makeItemView(asset, size, x, z, yaw) {
+      const root = new THREE.Group();
+      root.position.set(x, 0.05, z);
+      root.rotation.y = yaw;
+
+      const flat = new THREE.Group();
+      flat.rotation.x = -Math.PI / 2;
+      root.add(flat);
+
+      const shadow = new THREE.Mesh(itemGeometry, shadowMaterial);
+      shadow.scale.set(size * 1.2, size * 0.42, 1);
+      shadow.position.z = -0.012;
+      shadow.renderOrder = 0;
+      flat.add(shadow);
+
+      const glow = new THREE.Mesh(itemGeometry, glowMaterial);
+      glow.scale.set(size * 1.45, size * 1.45, 1);
+      glow.position.z = -0.006;
+      glow.renderOrder = 1;
+      glow.visible = false;
+      flat.add(glow);
+
+      const image = new THREE.Mesh(
+        itemGeometry,
+        new THREE.MeshBasicMaterial({
+          map: asset.texture,
+          transparent: true,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        })
+      );
+      const ratio = asset.aspect || 1;
+      if (ratio >= 1) {
+        image.scale.set(size, size / ratio, 1);
+      } else {
+        image.scale.set(size * ratio, size, 1);
+      }
+      image.position.z = 0.004;
+      image.renderOrder = 2;
+      flat.add(image);
+
+      const hit = new THREE.Mesh(itemGeometry, hitMaterial);
+      hit.scale.set(size * 0.95, size * 0.95, 1);
+      hit.position.z = 0.008;
+      hit.renderOrder = 3;
+      hit.userData.itemId = asset.id;
+      flat.add(hit);
+
+      asset.view = { root, flat, image, glow, shadow, hit };
+      root.userData.baseX = x;
+      root.userData.baseY = 0.05;
+      root.userData.baseZ = z;
+      root.userData.selected = false;
+      itemRoot.add(root);
+      hitMeshes.push(hit);
+    }
+
+    function clearLevel() {
+      state.selected.clear();
+      for (const entry of state.removing) {
+        entry.view.image?.material?.dispose();
+      }
+      state.removing.length = 0;
+      for (const asset of state.items) {
+        asset.view?.image?.material?.dispose();
+        if (asset.view) {
+          asset.view = null;
+        }
+      }
+      while (itemRoot.children.length) {
+        itemRoot.remove(itemRoot.children[0]);
+      }
+      hitMeshes.length = 0;
+      state.items = [];
+      state.levelItemCount = 0;
+      state.tasks = [];
+      state.order = null;
+      state.orderIndex = 0;
+      state.highlightTime = 0;
+    }
+
+    function layoutLevel1(items) {
+      const positions = [
+        [-2.2, -0.9],
+        [0.1, -1.5],
+        [2.2, -0.5],
+        [-1.3, 1.2],
+        [1.5, 1.0]
+      ];
+      const slots = shuffle(positions);
+      items.forEach((asset, index) => {
+        const [x, z] = slots[index];
+        const jitterX = (Math.random() - 0.5) * 0.3;
+        const jitterZ = (Math.random() - 0.5) * 0.4;
+        const angle = (Math.random() - 0.5) * Math.PI / 2;
+        makeItemView(asset, 1.35, x + jitterX, z + jitterZ, angle);
+      });
+    }
+
+    function layoutLevel2(items) {
+      const spread = Math.sqrt((items.length + 12) / 112);
+      const halfWidth = Math.max(3.6, 8.2 * spread);
+      const halfDepth = Math.max(2.8, 6.5 * spread);
+      view.panLimitX = halfWidth;
+      view.panLimitZ = halfDepth;
+      const sizes = items.map((_, index) => {
+        const tier = (index + 0.45 + Math.random() * 0.5) / items.length;
+        if (tier < 0.45) {
+          return 0.57 + tier * 0.45;
+        }
+        if (tier < 0.87) {
+          return 0.78 + (tier - 0.45) * 0.65;
+        }
+        return 1.2 + (tier - 0.87) * 2.4;
+      }).reverse();
+      const placed = [];
+
+      items.forEach((asset, index) => {
+        const size = sizes[index];
+        const radius = size * 0.675;
+        const preferredGap = Math.random() * 0.18;
+        let bestPoint;
+        let bestGap = -Infinity;
+
+        for (let attempt = 0; attempt < 280; attempt += 1) {
+          const point = {
+            x: (Math.random() * 2 - 1) * (halfWidth - radius),
+            z: (Math.random() * 2 - 1) * (halfDepth - radius),
+            radius
+          };
+          let gap = Infinity;
+          for (const other of placed) {
+            const distance = Math.hypot(point.x - other.x, point.z - other.z);
+            gap = Math.min(gap, distance - radius - other.radius);
+          }
+          if (!bestPoint || gap > bestGap) {
+            bestPoint = point;
+            bestGap = gap;
+          }
+          if (gap >= preferredGap) {
+            break;
+          }
+        }
+
+        bestPoint.radius = Math.max(0.27, radius + Math.min(0, bestGap - 0.001));
+        placed.push(bestPoint);
+        const angle = Math.random() < 0.7
+          ? 12 + Math.random() * 63
+          : 75 + Math.random() * 105;
+        const direction = Math.random() < 0.5 ? -1 : 1;
+        makeItemView(asset, size * (bestPoint.radius / radius), bestPoint.x, bestPoint.z, direction * angle * Math.PI / 180);
+      });
+    }
+
+    function updateCamera() {
+      const width = view.baseWidth / view.zoom;
+      const height = width / Math.max(0.01, camera.aspect);
+      camera.left = -width / 2;
+      camera.right = width / 2;
+      camera.top = height / 2;
+      camera.bottom = -height / 2;
+      camera.position.set(view.target.x, 20, view.target.z);
+      camera.lookAt(view.target.x, 0, view.target.z);
+      camera.updateProjectionMatrix();
+    }
+
+    function frameLevel(level) {
+      view.target.set(0, 0, 0);
+      view.zoom = 1;
+      view.baseWidth = level === 1 ? 6.8 : 7.2;
+      view.panLimitX = 0.7;
+      view.panLimitZ = 0.7;
+      updateCamera();
+    }
+
+    function resizeScene() {
+      const rect = dom.shell.getBoundingClientRect();
+      const width = Math.max(1, Math.floor(rect.width));
+      const height = Math.max(1, Math.floor(rect.height));
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      updateCamera();
+    }
+
+    new ResizeObserver(resizeScene).observe(dom.shell);
+    resizeScene();
+
+    function currentOrder() {
+      return state.items.length ? state.order : null;
+    }
+
+    function prepareLevel2Order(previousTag) {
+      const entries = [...getTagStats(state.items)];
+      const fullOrders = entries.filter(([, data]) => data.items.length >= 3);
+      const candidates = fullOrders.length ? fullOrders : entries;
+      const differentTags = candidates.filter(([tag]) => tag !== previousTag);
+      const [tag, data] = pickRandom(differentTags.length ? differentTags : candidates);
+      const need = Math.min(pickRandom([3, 4]), data.items.length);
+      state.order = { tag, need };
+      resetTimer(need);
+    }
+
+    function resetTimer(count) {
+      state.maxTime = timeForItems(count);
+      state.timeLeft = state.maxTime;
+      state.deadline = performance.now() + state.maxTime * 1000;
+    }
+
+    function currentTags() {
+      if (state.level === 1) {
+        return state.tasks.map((task) => task.tag);
+      }
+      const order = currentOrder();
+      return order ? [order.tag] : [];
+    }
+
+    function selectedAssets() {
+      return state.items.filter((item) => state.selected.has(item.id));
+    }
+
+    function countSelectedTag(tag) {
+      return selectedAssets().filter((item) => item.tags.includes(tag)).length;
+    }
+
+    function canSubmit() {
+      if (state.mode !== "playing") {
+        return false;
+      }
+      if (state.level === 1) {
+        const total = state.tasks.reduce((sum, task) => sum + task.need, 0);
+        return state.selected.size === total;
+      }
+      const order = currentOrder();
+      return order ? selectedAssets().length === order.need : false;
+    }
+
+    function renderTasks() {
+      dom.taskTitle.textContent = state.level === 1 ? "这次要找" : "现在要交";
+      dom.taskHint.textContent = state.level === 1 ? `限时 ${state.maxTime} 秒` : `桌上还剩 ${state.items.length} 件`;
+      if (state.level === 1) {
+        const chips = state.tasks
+          .map((task) => {
+            const count = countSelectedTag(task.tag);
+            const done = count === task.need;
+            return `<div class="task-chip ${done ? "done" : ""}"><span>${escapeHtml(task.tag)}</span><span class="count">${count}/${task.need}</span></div>`;
+          })
+          .join("");
+        dom.taskBody.innerHTML = `<div class="task-main">把这些找出来</div><div class="task-chips">${chips}</div>`;
+        return;
+      }
+      const order = currentOrder();
+      if (!order) {
+        dom.taskBody.innerHTML = `<div class="task-main">东西交完了</div>`;
+        return;
+      }
+      const count = countSelectedTag(order.tag);
+      dom.taskBody.innerHTML = `
+        <div class="current-order">
+          <div>
+            <span class="eyebrow">第 ${state.orderIndex + 1} 题</span>
+            <div class="order-title">${escapeHtml(order.tag)} <b>×${order.need}</b></div>
+          </div>
+          <div class="order-count">${count}/${order.need}</div>
+        </div>
+      `;
+    }
+
+    function renderSelection() {
+      const chosen = selectedAssets();
+      if (!chosen.length) {
+        dom.selectionStrip.innerHTML = `<span class="selection-empty">点桌面上的东西，它会自己跳进来</span>`;
+      } else {
+        const thumbs = chosen
+          .map((item) => {
+            if (item.thumb) {
+              return `<div class="sel-thumb"><img src="${item.thumb}" alt="${escapeHtml(item.name)}"></div>`;
+            }
+            return `<div class="sel-thumb">${item.emoji || "?"}</div>`;
+          })
+          .join("");
+        dom.selectionStrip.innerHTML = `${thumbs}<span class="selection-count">${chosen.length} 件</span>`;
+      }
+      dom.submitBtn.textContent = "交上去";
+      dom.submitBtn.disabled = !canSubmit();
+    }
+
+    function updateTimerUi() {
+      const ratio = clamp(state.timeLeft / state.maxTime, 0, 1);
+      dom.timerRing.style.strokeDashoffset = `${RING_LENGTH * (1 - ratio)}`;
+      dom.timerText.textContent = Math.max(0, Math.ceil(state.timeLeft));
+      dom.timer.classList.toggle("danger", state.mode === "playing" && state.timeLeft <= 5);
+    }
+
+    function updateButtons() {
+      dom.eyeCount.textContent = state.toolUses > 0 ? `${state.toolUses} 次` : "照不动了";
+      dom.eyeBtn.disabled = state.mode !== "playing" || state.toolUses <= 0;
+    }
+
+    function updateHud() {
+      dom.levelIndex.textContent = `第 ${state.level} 关`;
+      dom.levelName.textContent = state.level === 1 ? "找物练习" : "先别急着交";
+      dom.sceneHint.textContent = state.level === 1
+        ? "点一下桌上的东西 · 找齐指定数量"
+        : "拖动桌面 · 做完这题再看下一题";
+      renderTasks();
+      renderSelection();
+      updateButtons();
+      updateTimerUi();
+    }
+
+    function updateItemVisuals() {
+      const tags = currentTags();
+      for (const asset of state.items) {
+        const view = asset.view;
+        if (!view) {
+          continue;
+        }
+        const selected = state.selected.has(asset.id);
+        const highlighted = state.highlightTime > 0 && asset.tags.some((tag) => tags.includes(tag));
+        view.root.userData.selected = selected;
+        view.glow.visible = selected || highlighted;
+      }
+    }
+
+    function toggleItem(item) {
+      if (state.mode !== "playing") {
+        return;
+      }
+      if (state.selected.has(item.id)) {
+        state.selected.delete(item.id);
+      } else {
+        state.selected.add(item.id);
+      }
+      if (navigator.vibrate) {
+        navigator.vibrate(8);
+      }
+      updateItemVisuals();
+      updateHud();
+    }
+
+    function pickAt(clientX, clientY) {
+      const rect = dom.canvas.getBoundingClientRect();
+      pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(hitMeshes, false);
+      if (!hits.length) {
+        return;
+      }
+      const itemId = hits[0].object.userData.itemId;
+      const item = state.items.find((entry) => entry.id === itemId);
+      if (item) {
+        toggleItem(item);
+      }
+    }
+
+    function toast(message, duration = 1900) {
+      dom.toast.textContent = message;
+      dom.toast.classList.add("show");
+      window.clearTimeout(toast.timer);
+      toast.timer = window.setTimeout(() => dom.toast.classList.remove("show"), duration);
+    }
+
+    function useEye() {
+      if (state.mode !== "playing" || state.toolUses <= 0) {
+        return;
+      }
+      state.toolUses -= 1;
+      state.highlightTime = 3;
+      updateItemVisuals();
+      updateButtons();
+      const tags = currentTags();
+      toast(`照一下：发光的都算「${tags.join("、")}」`, 2200);
+    }
+
+    function submitSelection() {
+      if (state.mode !== "playing") {
+        return;
+      }
+      if (state.level === 1) {
+        const total = state.tasks.reduce((sum, task) => sum + task.need, 0);
+        if (state.selected.size !== total) {
+          toast("数量不对，桌面在看你");
+          return;
+        }
+        const missing = state.tasks
+          .map((task) => {
+            const count = countSelectedTag(task.tag);
+            return count < task.need ? `还差 ${task.need - count} 个「${task.tag}」` : "";
+          })
+          .filter(Boolean);
+        if (missing.length) {
+          toast(`${missing.join("；")}，它们可能在装死`);
+          return;
+        }
+        consumeSelected();
+        return;
+      }
+
+      const order = currentOrder();
+      const chosen = selectedAssets();
+      if (!order) {
+        return;
+      }
+      if (chosen.length !== order.need) {
+        toast(`这一单要 ${order.need} 件，你现在拿了 ${chosen.length} 件`);
+        return;
+      }
+      if (!chosen.every((item) => item.tags.includes(order.tag))) {
+        toast(`这个不属于「${order.tag}」，别硬塞`);
+        return;
+      }
+      consumeSelected();
+    }
+
+    function consumeSelected() {
+      const chosen = selectedAssets();
+      for (const item of chosen) {
+        const view = item.view;
+        if (!view) {
+          continue;
+        }
+        const hitIndex = hitMeshes.findIndex((mesh) => mesh.userData.itemId === item.id);
+        if (hitIndex >= 0) {
+          hitMeshes.splice(hitIndex, 1);
+        }
+        view.glow.visible = false;
+        view.shadow.visible = false;
+        view.image.material.transparent = true;
+        state.removing.push({ view, time: 0.24 });
+        item.view = null;
+      }
+      state.items = state.items.filter((item) => !state.selected.has(item.id));
+      state.selected.clear();
+
+      if (state.level === 1) {
+        updateHud();
+        endGame(
+          true,
+          "找齐了，心情清澈",
+          "指定的东西都找对了，其他物品不用交。",
+          "稳稳拿下",
+          "✦"
+        );
+        return;
+      }
+
+      state.orderIndex += 1;
+      if (!state.items.length) {
+        updateItemVisuals();
+        updateHud();
+        endGame(
+          true,
+          "一件不剩！",
+          "桌上所有东西都找齐了，连桌角都没剩一个。",
+          "稳稳拿下",
+          "✓"
+        );
+        return;
+      }
+
+      prepareLevel2Order(state.order.tag);
+      updateItemVisuals();
+      updateHud();
+    }
+
+    function renderAssetSummary(library) {
+      if (!library.length) {
+        dom.assetSummary.classList.add("hidden");
+        dom.startImportedBtn.classList.add("hidden");
+        return;
+      }
+      const stats = getTagStats(library);
+      const pairs = findOverlapPairs(library);
+      const tags = [...stats.entries()]
+        .sort((left, right) => right[1].items.length - left[1].items.length)
+        .slice(0, 8)
+        .map(([tag, data]) => `${escapeHtml(tag)} ${data.items.length}`)
+        .join(" · ");
+      const overlap = pairs.length
+        ? `<span class="good">检测到重叠：${escapeHtml(pairs[0].b)} ⊂ ${escapeHtml(pairs[0].a)}</span>`
+        : `<span class="warn">没检测到重叠分类。把图放进父子文件夹，例如 食物/水果/。</span>`;
+      dom.assetSummary.innerHTML = `<b>已导入 ${library.length} 张</b><span>${tags || "未识别到分类"}</span>${overlap}`;
+      dom.assetSummary.classList.remove("hidden");
+      dom.startImportedBtn.classList.remove("hidden");
+      dom.startImportedBtn.disabled = library.length < 5;
+      dom.importBtn.textContent = "重新导入素材";
+    }
+
+    function showStart() {
+      clearLevel();
+      state.mode = "menu";
+      state.highlightTime = 0;
+      dom.resultScreen.classList.add("hidden");
+      dom.loadingScreen.classList.add("hidden");
+      dom.startScreen.classList.remove("hidden");
+      renderAssetSummary(state.importedLibrary);
+      updateHud();
+    }
+
+    function startLevel(level, library) {
+      let selectedLibrary = library && library.length >= 5 ? library : state.demoLibrary;
+      let plan = level === 1 ? makeLevel1Plan(selectedLibrary, state.lastLevel1Pair) : null;
+      if (plan && !plan.items.length) {
+        selectedLibrary = state.demoLibrary;
+        plan = makeLevel1Plan(selectedLibrary, state.lastLevel1Pair);
+        toast("分类不够用，先拿示例顶一下");
+      }
+
+      clearLevel();
+      state.level = level;
+      state.activeLibrary = selectedLibrary;
+      state.mode = "playing";
+      state.toolUses = 2;
+      state.highlightTime = 0;
+      state.orderIndex = 0;
+
+      frameLevel(level);
+      state.items = plan ? plan.items : makeLevel2Board(selectedLibrary);
+      state.levelItemCount = state.items.length;
+      if (level === 1) {
+        state.tasks = plan.tasks;
+        state.lastLevel1Pair = plan.pairKey;
+        resetTimer(state.tasks.reduce((sum, task) => sum + task.need, 0));
+        layoutLevel1(state.items);
+      } else {
+        prepareLevel2Order(state.lastLevel2OpeningTag);
+        state.lastLevel2OpeningTag = state.order.tag;
+        layoutLevel2(state.items);
+      }
+
+      dom.startScreen.classList.add("hidden");
+      dom.resultScreen.classList.add("hidden");
+      dom.loadingScreen.classList.add("hidden");
+      dom.timer.classList.remove("danger");
+      updateItemVisuals();
+      updateHud();
+    }
+
+    function endGame(win, title, message, kicker, icon) {
+      state.mode = "result";
+      state.highlightTime = 0;
+      updateItemVisuals();
+      dom.resultCard.classList.toggle("lose", !win);
+      dom.resultKicker.textContent = kicker;
+      dom.resultIcon.textContent = icon;
+      dom.resultTitle.textContent = title;
+      dom.resultText.textContent = message;
+      dom.resultOrdersLabel.textContent = state.level === 1 ? "搞定次数" : "找到的物品";
+      dom.resultOrders.textContent = state.level === 1
+        ? "1"
+        : `${state.levelItemCount - state.items.length}/${state.levelItemCount}`;
+      dom.resultTime.textContent = `${Math.max(0, Math.ceil(state.timeLeft))} 秒`;
+
+      if (win && state.level === 1) {
+        dom.resultPrimary.textContent = "去第二关";
+        dom.resultSecondary.textContent = "溜了溜了";
+        state.resultPrimaryAction = () => startLevel(2, state.activeLibrary);
+        state.resultSecondaryAction = showStart;
+      } else if (win) {
+        dom.resultPrimary.textContent = "再来一把";
+        dom.resultSecondary.textContent = "溜了溜了";
+        state.resultPrimaryAction = () => startLevel(2, state.activeLibrary);
+        state.resultSecondaryAction = showStart;
+      } else {
+        dom.resultPrimary.textContent = "再来一把";
+        dom.resultSecondary.textContent = "溜了溜了";
+        state.resultPrimaryAction = () => startLevel(state.level, state.activeLibrary);
+        state.resultSecondaryAction = showStart;
+      }
+      dom.resultScreen.classList.remove("hidden");
+    }
+
+    function timeOut() {
+      if (state.mode !== "playing") {
+        return;
+      }
+      endGame(
+        false,
+        "时间它先下班了",
+        "倒计时跑路了，桌上的东西还在原地装死。",
+        "这波有点抽象",
+        "⌛"
+      );
+    }
+
+    function restartLevel() {
+      if (state.mode === "menu") {
+        return;
+      }
+      startLevel(state.level, state.activeLibrary);
+    }
+
+    function isImageFile(file) {
+      return file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif|bmp|svg)$/i.test(file.name);
+    }
+
+    const categoryTranslations = new Map([
+      ["food", "食物"],
+      ["fruit", "水果"],
+      ["fruits", "水果"],
+      ["furniture", "家具"],
+      ["appliance", "家电"],
+      ["appliances", "家电"],
+      ["aooliances", "家电"],
+      ["hairpin", "发卡"],
+      ["hairpins", "发卡"],
+      ["person", "人物"],
+      ["people", "人物"],
+      ["monster", "怪物"],
+      ["monsters", "怪物"],
+      ["drink", "饮品"],
+      ["drinks", "饮品"],
+      ["number", "数字"],
+      ["numbers", "数字"],
+      ["calculator", "计算器"],
+      ["letter", "字母"],
+      ["letters", "字母"],
+      ["keyboard", "键盘"],
+      ["sign", "标牌"],
+      ["tool", "工具"],
+      ["animal", "动物"]
+    ]);
+
+    function cleanTag(value) {
+      const tag = value
+        .replace(/^\s*\d+\s*[\s._-]*/, "")
+        .replaceAll("_", " ")
+        .trim();
+      return categoryTranslations.get(tag.toLowerCase()) || tag;
+    }
+
+    function tagsFromPath(relativePath) {
+      const parts = relativePath.split("/").filter(Boolean);
+      const folders = parts.slice(1, -1);
+      const tags = [];
+      for (const folder of folders) {
+        for (const part of folder.split(/[+＋、,，|｜]/)) {
+          const tag = cleanTag(part);
+          if (tag) {
+            tags.push(tag);
+          }
+        }
+      }
+      if (!tags.length) {
+        tags.push("未分类");
+      }
+      return [...new Set(tags)];
+    }
+
+    function loadBitmap(file) {
+      if ("createImageBitmap" in window) {
+        return createImageBitmap(file);
+      }
+      return new Promise((resolve, reject) => {
+        const image = new Image();
+        const url = URL.createObjectURL(file);
+        image.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(image);
+        };
+        image.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("image load failed"));
+        };
+        image.src = url;
+      });
+    }
+
+    function cutoutCanvas(bitmap, sourceWidth, sourceHeight) {
+      const maxSide = 320;
+      const scale = Math.min(1, maxSide / Math.max(sourceWidth, sourceHeight));
+      const width = Math.max(1, Math.round(sourceWidth * scale));
+      const height = Math.max(1, Math.round(sourceHeight * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(bitmap, 0, 0, width, height);
+
+      const imageData = ctx.getImageData(0, 0, width, height);
+      const data = imageData.data;
+      const pixelCorners = [0, width - 1, (height - 1) * width, width * height - 1];
+      let bgR = 0;
+      let bgG = 0;
+      let bgB = 0;
+      let transparentCorners = 0;
+      for (const pixel of pixelCorners) {
+        const index = pixel * 4;
+        if (data[index + 3] < 20) {
+          transparentCorners += 1;
+        }
+        bgR += data[index];
+        bgG += data[index + 1];
+        bgB += data[index + 2];
+      }
+      bgR /= pixelCorners.length;
+      bgG /= pixelCorners.length;
+      bgB /= pixelCorners.length;
+
+      let spread = 0;
+      for (const pixel of pixelCorners) {
+        const index = pixel * 4;
+        spread = Math.max(
+          spread,
+          Math.abs(data[index] - bgR) + Math.abs(data[index + 1] - bgG) + Math.abs(data[index + 2] - bgB)
+        );
+      }
+
+      const nearBackground = (index) => {
+        const offset = index * 4;
+        return Math.abs(data[offset] - bgR) + Math.abs(data[offset + 1] - bgG) + Math.abs(data[offset + 2] - bgB) < 82;
+      };
+
+      if (transparentCorners < 3 && spread < 75) {
+        const visited = new Uint8Array(width * height);
+        const stack = [];
+
+        const pushPixel = (index) => {
+          if (visited[index]) {
+            return;
+          }
+          visited[index] = 1;
+          if (data[index * 4 + 3] > 0 && nearBackground(index)) {
+            data[index * 4 + 3] = 0;
+            stack.push(index);
+          }
+        };
+
+        for (let x = 0; x < width; x += 1) {
+          pushPixel(x);
+          pushPixel((height - 1) * width + x);
+        }
+        for (let y = 0; y < height; y += 1) {
+          pushPixel(y * width);
+          pushPixel(y * width + width - 1);
+        }
+
+        while (stack.length) {
+          const index = stack.pop();
+          const x = index % width;
+          const y = Math.floor(index / width);
+          if (x > 0) {
+            pushPixel(index - 1);
+          }
+          if (x < width - 1) {
+            pushPixel(index + 1);
+          }
+          if (y > 0) {
+            pushPixel(index - width);
+          }
+          if (y < height - 1) {
+            pushPixel(index + width);
+          }
+        }
+
+        const originalAlpha = new Uint8Array(width * height);
+        for (let pixel = 0; pixel < width * height; pixel += 1) {
+          originalAlpha[pixel] = data[pixel * 4 + 3];
+        }
+        for (let y = 0; y < height; y += 1) {
+          for (let x = 0; x < width; x += 1) {
+            const pixel = y * width + x;
+            if (!originalAlpha[pixel] || !nearBackground(pixel)) {
+              continue;
+            }
+            const left = x > 0 ? originalAlpha[pixel - 1] : 0;
+            const right = x < width - 1 ? originalAlpha[pixel + 1] : 0;
+            const up = y > 0 ? originalAlpha[pixel - width] : 0;
+            const down = y < height - 1 ? originalAlpha[pixel + width] : 0;
+            if (!left || !right || !up || !down) {
+              data[pixel * 4 + 3] = 0;
+            }
+          }
+        }
+      }
+
+      ctx.putImageData(imageData, 0, 0);
+
+      let minX = width;
+      let minY = height;
+      let maxX = -1;
+      let maxY = -1;
+      for (let y = 0; y < height; y += 1) {
+        for (let x = 0; x < width; x += 1) {
+          if (data[(y * width + x) * 4 + 3] > 8) {
+            minX = Math.min(minX, x);
+            minY = Math.min(minY, y);
+            maxX = Math.max(maxX, x);
+            maxY = Math.max(maxY, y);
+          }
+        }
+      }
+
+      if (maxX < 0) {
+        return {
+          texture: canvasTexture(canvas),
+          thumb: canvas.toDataURL("image/png"),
+          aspect: sourceWidth / sourceHeight
+        };
+      }
+
+      const padding = 4;
+      const sx = Math.max(0, minX - padding);
+      const sy = Math.max(0, minY - padding);
+      const sw = Math.min(width - sx, maxX - minX + 1 + padding * 2);
+      const sh = Math.min(height - sy, maxY - minY + 1 + padding * 2);
+      const trimmed = document.createElement("canvas");
+      trimmed.width = sw;
+      trimmed.height = sh;
+      const trimmedCtx = trimmed.getContext("2d");
+      trimmedCtx.clearRect(0, 0, sw, sh);
+      trimmedCtx.drawImage(canvas, sx, sy, sw, sh, 0, 0, sw, sh);
+
+      return {
+        texture: canvasTexture(trimmed),
+        thumb: trimmed.toDataURL("image/png"),
+        aspect: sw / sh
+      };
+    }
+
+    async function fileToAsset(file, index, relativePath = file.webkitRelativePath || file.name) {
+      const bitmap = await loadBitmap(file);
+      const sourceWidth = bitmap.width || bitmap.naturalWidth || 1;
+      const sourceHeight = bitmap.height || bitmap.naturalHeight || 1;
+      const cutout = cutoutCanvas(bitmap, sourceWidth, sourceHeight);
+      if (bitmap.close) {
+        bitmap.close();
+      }
+      const fileLabel = file.name.replace(/\.[^.]+$/, "").replaceAll("_", " ");
+      const name = /[a-z]/i.test(fileLabel) && !/\p{Script=Han}/u.test(fileLabel)
+        ? `素材 ${index + 1}`
+        : fileLabel;
+      return {
+        id: 10000 + index,
+        name,
+        tags: tagsFromPath(relativePath),
+        emoji: null,
+        texture: cutout.texture,
+        thumb: cutout.thumb,
+        aspect: cutout.aspect,
+        view: null
+      };
+    }
+
+    async function loadAssetLibrary(entries, toAsset) {
+      dom.loadingScreen.classList.remove("hidden");
+      dom.loadingDetail.textContent = `0 / ${entries.length}`;
+      dom.loadingBar.style.width = "0%";
+      const library = [];
+      for (let index = 0; index < entries.length; index += 1) {
+        try {
+          const asset = await toAsset(entries[index], index);
+          library.push(asset);
+        } catch (error) {
+          console.warn(error);
+        }
+        if (index % 2 === 0 || index === entries.length - 1) {
+          const progress = Math.round(((index + 1) / entries.length) * 100);
+          dom.loadingDetail.textContent = `${index + 1} / ${entries.length}`;
+          dom.loadingBar.style.width = `${progress}%`;
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+        }
+      }
+      dom.loadingScreen.classList.add("hidden");
+      return library;
+    }
+
+    async function startBundledLevel(level) {
+      if (!dom.loadingScreen.classList.contains("hidden")) {
+        return;
+      }
+      const entries = window.wanwuDemoAssets;
+      if (!state.bundledLibrary.length && entries?.length) {
+        state.bundledLibrary = await loadAssetLibrary(entries, ([relativePath, encoded], index) => {
+          const binary = atob(encoded);
+          const bytes = new Uint8Array(binary.length);
+          for (let offset = 0; offset < binary.length; offset += 1) {
+            bytes[offset] = binary.charCodeAt(offset);
+          }
+          const name = relativePath.split("/").pop();
+          const file = new File([bytes], name, { type: "image/png" });
+          return fileToAsset(file, index, relativePath);
+        });
+      }
+      startLevel(level, state.bundledLibrary);
+      if (state.bundledLibrary.length < 5) {
+        toast("自带素材没加载出来，先用示例开一把");
+      }
+    }
+
+    async function importFolder(fileList) {
+      const files = [...fileList].filter(isImageFile).slice(0, 180);
+      if (!files.length) {
+        toast("这个文件夹里没图，桌面表示很空");
+        return;
+      }
+      const library = await loadAssetLibrary(files, fileToAsset);
+      if (!library.length) {
+        toast("图读不出来，换一批试试");
+        return;
+      }
+      for (const asset of state.importedLibrary) {
+        asset.texture?.dispose();
+      }
+      state.importedLibrary = library;
+      renderAssetSummary(library);
+      const pairs = findOverlapPairs(library);
+      toast(
+        pairs.length
+          ? `已导入 ${library.length} 张，顺手抠了背景，发现「${pairs[0].b}」属于「${pairs[0].a}」`
+          : `已导入 ${library.length} 张，能抠的背景顺手抠了`,
+        2400
+      );
+    }
+
+    dom.importBtn.addEventListener("click", () => dom.folderInput.click());
+    dom.folderInput.addEventListener("change", async (event) => {
+      const files = event.target.files;
+      if (files && files.length) {
+        await importFolder(files);
+      }
+      dom.folderInput.value = "";
+    });
+    dom.startImportedBtn.addEventListener("click", () => startLevel(1, state.importedLibrary));
+    dom.demoBtn.addEventListener("click", () => startBundledLevel(1));
+    dom.demoLevel2Btn.addEventListener("click", () => startBundledLevel(2));
+    dom.restartBtn.addEventListener("click", restartLevel);
+    dom.eyeBtn.addEventListener("click", useEye);
+    dom.submitBtn.addEventListener("click", submitSelection);
+    dom.resultPrimary.addEventListener("click", () => state.resultPrimaryAction?.());
+    dom.resultSecondary.addEventListener("click", () => state.resultSecondaryAction?.());
+
+    const pointers = new Map();
+    let dragMoved = false;
+    let lastPinchDistance = 0;
+
+    dom.canvas.addEventListener("pointerdown", (event) => {
+      if (state.mode !== "playing") {
+        return;
+      }
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      dom.canvas.setPointerCapture(event.pointerId);
+      dragMoved = false;
+      if (pointers.size === 2) {
+        const values = [...pointers.values()];
+        lastPinchDistance = Math.hypot(values[0].x - values[1].x, values[0].y - values[1].y);
+      }
+    });
+
+    dom.canvas.addEventListener("pointermove", (event) => {
+      if (!pointers.has(event.pointerId)) {
+        return;
+      }
+      const previous = pointers.get(event.pointerId);
+      const next = { x: event.clientX, y: event.clientY };
+      pointers.set(event.pointerId, next);
+      if (pointers.size === 1) {
+        const dx = next.x - previous.x;
+        const dy = next.y - previous.y;
+        if (Math.abs(dx) + Math.abs(dy) > 3) {
+          dragMoved = true;
+        }
+        if (dragMoved) {
+          const rect = dom.canvas.getBoundingClientRect();
+          const factor = (view.baseWidth / view.zoom) / Math.max(320, rect.width);
+          const limitX = view.panLimitX;
+          const limitZ = view.panLimitZ;
+          view.target.x = clamp(view.target.x - dx * factor, -limitX, limitX);
+          view.target.z = clamp(view.target.z - dy * factor * 0.42, -limitZ, limitZ);
+          updateCamera();
+        }
+      } else if (pointers.size === 2) {
+        const values = [...pointers.values()];
+        const distance = Math.hypot(values[0].x - values[1].x, values[0].y - values[1].y);
+        if (lastPinchDistance > 0) {
+          const ratio = distance / lastPinchDistance;
+          view.zoom = clamp(view.zoom / ratio, 0.72, 1.6);
+          updateCamera();
+        }
+        lastPinchDistance = distance;
+        dragMoved = true;
+      }
+    });
+
+    function finishPointer(event) {
+      const shouldPick = !dragMoved && pointers.size === 1;
+      pointers.delete(event.pointerId);
+      if (pointers.size < 2) {
+        lastPinchDistance = 0;
+      }
+      if (shouldPick) {
+        pickAt(event.clientX, event.clientY);
+      }
+      if (!pointers.size) {
+        dragMoved = false;
+      }
+    }
+
+    dom.canvas.addEventListener("pointerup", finishPointer);
+    dom.canvas.addEventListener("pointercancel", (event) => {
+      pointers.delete(event.pointerId);
+      dragMoved = false;
+      lastPinchDistance = 0;
+    });
+
+    dom.canvas.addEventListener("wheel", (event) => {
+      if (state.mode !== "playing") {
+        return;
+      }
+      event.preventDefault();
+      view.zoom = clamp(view.zoom + Math.sign(event.deltaY) * 0.08, 0.72, 1.6);
+      updateCamera();
+    }, { passive: false });
+
+    document.addEventListener("visibilitychange", () => {
+      state.lastTime = performance.now();
+    });
+
+    let lastFrame = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const delta = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
+
+      if (state.mode === "playing") {
+        state.timeLeft = Math.max(0, (state.deadline - now) / 1000);
+        if (state.highlightTime > 0) {
+          state.highlightTime -= delta;
+          if (state.highlightTime <= 0) {
+            state.highlightTime = 0;
+            updateItemVisuals();
+          }
+        }
+        updateTimerUi();
+        if (state.timeLeft <= 0) {
+          timeOut();
+        }
+      }
+
+      const pulse = 0.78 + Math.sin(now * 0.008) * 0.18;
+      glowMaterial.opacity = state.highlightTime > 0 ? pulse : 0.9;
+
+      for (const asset of state.items) {
+        const view = asset.view;
+        if (!view) {
+          continue;
+        }
+        const selected = view.root.userData.selected;
+        const targetScale = selected ? 1.12 : 1;
+        const nextScale = view.root.scale.x + (targetScale - view.root.scale.x) * Math.min(1, delta * 15);
+        view.root.scale.setScalar(nextScale);
+      }
+
+      for (let index = state.removing.length - 1; index >= 0; index -= 1) {
+        const entry = state.removing[index];
+        entry.time -= delta;
+        const progress = 1 - Math.max(0, entry.time) / 0.24;
+        entry.view.image.material.opacity = Math.max(0, 1 - progress);
+        entry.view.root.scale.setScalar(1 + progress * 0.35);
+        if (entry.time <= 0) {
+          entry.view.image?.material?.dispose();
+          itemRoot.remove(entry.view.root);
+          state.removing.splice(index, 1);
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    state.demoLibrary = buildSampleLibrary();
+    frameLevel(1);
+    updateHud();
+    window.__gameBooted = true;
+    dom.bootError.classList.add("hidden");
+    requestAnimationFrame(animate);
+  
+})();
+</script>
+</body>
+</html>
