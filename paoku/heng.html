@@ -80998,14 +80998,18 @@ function wake(){
 const tubeRadius=6
 const stops=[160,400,640,880,1120]
 function curveWeight(distance){
-  const gap=Math.abs(distance-160-240*Math.round((distance-160)/240))
-  const ratio=T.MathUtils.clamp((gap-16)/34,0,1)
-  return ratio*ratio*(3-2*ratio)
+  let gap=Infinity
+  for(const stop of stops)gap=Math.min(gap,Math.abs(distance-stop))
+  return T.MathUtils.smoothstep(gap,28,78)
 }
 function route(){
   return mode==='tour'?0:stage
 }
 function bend(distance){
+  const weight=curveWeight(distance)
+  return weight===0?0:weight*routeBend(distance)
+}
+function routeBend(distance){
   const phase=distance*Math.PI/120
   switch(route()){
     case 1:return -10*sin(phase*2)+3*sin(phase*3)
@@ -81204,7 +81208,7 @@ function tower(parent,left,height,depth,radius,color){
 for(let index=-12;index<=12;index++){
   if(Math.abs(index)<3)continue
   const height=13+7*sin(index*4.6)
-  const left=index*8
+  const left=index*8+Math.sign(index)*12
   tower(skyline,left,height,-60+9*sin(index*2),3.3+cos(index),index%2?0x425895:0x257a9c)
   ball(skyline,0x095288,left,-11,-77,10,height+11,9)
 }
@@ -82165,7 +82169,7 @@ function world(){
   buildings.forEach((node,kind)=>{
     const stop=stops[kind]
     node.visible=stop-meters<145&&stop-meters>-33
-    if(node.visible)node.position.set(-bend(meters),-rise(meters),meters-stop)
+    if(node.visible)node.position.set(dx(stop-meters),dy(stop-meters),meters-stop)
   })
   water.uniforms.time.value=elapsed
   skyline.position.set(-bend(meters),-rise(meters),0)
