@@ -36,33 +36,36 @@ progress{display:block;width:100%;accent-color:#ffdf31;height:13px}
 #boost.ready{--lit:#ffed50;box-shadow:0 3px #c46c13,0 0 19px #fff036}
 #boost.ready::before{background:#a04406}
 #boost.active{--lit:#ff9952}
-@media(max-width:500px),(max-height:460px){#boost{width:76px;height:76px;font-size:13px}#boost b{font-size:24px;line-height:25px}}
+body{position:fixed;top:0;left:0;container-type:size;transform-origin:0 0}
+#menu{padding:4vmin 6vmax}
+header,footer{padding:3vmin 4vmax;gap:2vmax}
+@container(max-width:500px),(max-height:460px){#boost{width:76px;height:76px;font-size:13px}#boost b{font-size:24px;line-height:25px}}
 #toast{position:absolute;top:17%;width:100%;text-align:center;font-size:24px;text-shadow:0 2px 5px #062643;color:#ffef7f}
-@media(max-aspect-ratio:4/5){#menu{justify-content:flex-end;align-items:center;text-align:center;background:linear-gradient(transparent 32%,#003058ef)}h1{font-size:17vw}small{font-size:11px}header{font-size:13px}.panel,#pause{padding:8px}p{margin-bottom:14px;font-size:14px}}
-@media(max-width:950px){#menu h1{font-size:64px}}
-@media(max-width:660px){#menu h1{font-size:52px}#start{font-size:18px;padding:12px 20px}#tour,#next{font-size:15px;padding:12px 14px}.actions{gap:12px}}
-@media(max-height:420px){#menu h1{font-size:44px}#menu{padding:4vh}p{margin-bottom:10px}}
+
+@container(max-width:950px){#menu h1{font-size:64px}}
+@container(max-width:660px){#menu h1{font-size:52px}#start{font-size:18px;padding:12px 20px}#tour,#next{font-size:15px;padding:12px 14px}.actions{gap:12px}}
+@container(max-height:420px){#menu h1{font-size:44px}#menu{padding:4vmin}p{margin-bottom:10px}}
 #garage{display:flex;gap:12px;margin:0 0 18px}
 #garage button{background:#05345eda;border:2px solid #97ffed;border-radius:20px;padding:8px 13px}
 #info{white-space:pre-line;margin-bottom:12px;line-height:1.55}
 #menu{overflow:auto;justify-content:safe center}
 #menu #badge{letter-spacing:0}
-@media(max-aspect-ratio:4/5){#menu{justify-content:safe flex-end;padding:16px}}
-@media(max-height:500px){#menu h1{margin:6px 0 11px;font-size:36px}#garage{margin-bottom:6px}#info{font-size:13px;margin:3px}}
+
+@container(max-height:500px){#menu h1{margin:6px 0 11px;font-size:36px}#garage{margin-bottom:6px}#info{font-size:13px;margin:3px}}
 #looks{display:flex;gap:12px;margin:0 0 16px}
 #looks button,#studio button{padding:10px 16px;background:#fff9e9;color:#06436a;border:2px solid white;border-radius:26px;box-shadow:0 4px #09618b}
-#studio{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:4vh 8px;cursor:grab}
+#studio{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:4vmin 8px;cursor:grab}
 #studio nav,#choices{display:flex;gap:8px;align-items:center}
 #studio button[aria-pressed=true],#studio #saveLook{background:#ffdf53;border-color:#fff6a1;box-shadow:0 4px #e77925}
-#choices{justify-content:center;flex-wrap:wrap;max-width:96vw}
+#choices{justify-content:center;flex-wrap:wrap;max-width:96vmax}
 #choices button{padding:9px 12px;font-size:15px}
 #imports{margin-top:11px}
 #imports button{font-size:13px;padding:6px 12px}
 #choices i{display:inline-block;width:15px;height:15px;border-radius:50%;border:1px solid #07365b44;vertical-align:-2px;margin-right:5px}
 #studio #saveLook{margin-top:16px;min-width:170px}
 #studio section{text-align:center}
-@media(max-width:390px){#studio button,#choices button{padding:9px 7px;font-size:14px}}
-@media(max-height:460px){#studio{padding:8px}#studio button,#choices button{padding:6px 10px}#studio #saveLook{margin-top:9px}#looks{margin-bottom:7px}#looks button{padding:6px 10px}}
+@container(max-width:390px){#studio button,#choices button{padding:9px 7px;font-size:14px}}
+@container(max-height:460px){#studio{padding:8px}#studio button,#choices button{padding:6px 10px}#studio #saveLook{margin-top:9px}#looks{margin-bottom:7px}#looks button{padding:6px 10px}}
 </style>
 </head>
 <body>
@@ -81010,7 +81013,10 @@ function bend(distance){
   }
 }
 const rise = distance=>curveWeight(distance)*[1,.76,-1.24][route()]*2.3*sin(distance*.056)
-let meters=0, elapsed=0, mode='intro', portrait=false
+let meters=0, elapsed=0, mode='intro', rotated=false
+let viewWidth,viewHeight
+const pointerX=event=>rotated?event.clientY:event.clientX
+const pointerY=event=>rotated?viewHeight-event.clientX:event.clientY
 const dx = depth=>bend(meters+depth)-bend(meters)
 const dy = depth=>rise(meters+depth)-rise(meters)
 const seaTime={value:0},abyss={value:0},dusk={value:0},thrust={value:0}
@@ -82368,7 +82374,7 @@ function tiltAxis(angle){
 }
 function readTilt({beta,gamma}){
   if(mode!=='run'||!Number.isFinite(beta)||!Number.isFinite(gamma))return
-  const angle=screen.orientation?.angle??window.orientation??0
+  const angle=(screen.orientation?.angle??window.orientation??0)+(rotated?90:0)
   if(!neutral||angle!==neutral.angle)neutral={beta,gamma,angle}
   const roll=gamma-neutral.gamma
   const pitch=(beta-neutral.beta+540)%360-180
@@ -82506,18 +82512,18 @@ canvas.onpointerdown=event=>{
     return
   }
   canvas.setPointerCapture(event.pointerId)
-  drag={id:event.pointerId,x:event.clientX,y:event.clientY,left:steerX,up:steerY,tap:true}
+  drag={id:event.pointerId,x:pointerX(event),y:pointerY(event),left:steerX,up:steerY,tap:true}
 }
 canvas.onpointerup=event=>{
   if(drag?.id===event.pointerId&&drag.tap)turbo()
 }
 canvas.onpointermove=event=>{
   if(drag?.id!==event.pointerId)return
-  if(drag.tap&&Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<9)return
+  if(drag.tap&&Math.hypot(pointerX(event)-drag.x,pointerY(event)-drag.y)<9)return
   drag.tap=false
   const scale=14/Math.min(innerWidth,innerHeight)
-  steerX=drag.left+(event.clientX-drag.x)*scale
-  steerY=drag.up-(event.clientY-drag.y)*scale
+  steerX=drag.left+(pointerX(event)-drag.x)*scale
+  steerY=drag.up-(pointerY(event)-drag.y)*scale
 }
 canvas.onlostpointercapture=event=>{if(drag?.id===event.pointerId)drag=null}
 function finish(arrived){
@@ -82548,13 +82554,13 @@ function drive(delta){
   const handling=mode==='tour'?8:boost>0?14:11
   if(motion){
     const blend=1-Math.exp(-delta*12)
-    steerX+=(horizontal*4.35-steerX)*blend
+    steerX+=(horizontal*3.8-steerX)*blend
     steerY+=(vertical*(vertical<0?3.45:4.35)-steerY)*blend
   }else{
     steerX+=horizontal*delta*handling
     steerY+=vertical*delta*handling
   }
-  const limit=Math.max(1,Math.hypot(steerX/4.35,steerY/(steerY<0?3.45:4.35)))
+  const limit=Math.max(1,Math.hypot(steerX/3.8,steerY/(steerY<0?3.1:4.35)))
   steerX/=limit
   steerY/=limit
   boat.rotation.z+=(-horizontal*.22-boat.rotation.z)*delta*9
@@ -82570,7 +82576,7 @@ function drive(delta){
   for(const item of course){
     if(item.done||item.depth>meters+2)continue
     if(item.depth<meters-1.7){item.done=true;continue}
-    const left=Math.abs(item.x-steerX)
+    const left=Math.abs(item.node.position.x-steerX)
     const up=Math.abs(item.node.position.y-steerY)
     if(item.type==='rush'||item.type==='repair'){
       if(Math.hypot(left,up)>1.9)continue
@@ -83242,12 +83248,12 @@ ui('cancelLook').onclick=()=>closeStudio(false)
 ui('studio').onpointerdown=event=>{
   if(event.target!==ui('studio'))return
   ui('studio').setPointerCapture(event.pointerId)
-  grab=event.clientX
+  grab=pointerX(event)
 }
 ui('studio').onpointermove=event=>{
   if(grab==null)return
-  spin+=(event.clientX-grab)*.012
-  grab=event.clientX
+  spin+=(pointerX(event)-grab)*.012
+  grab=pointerX(event)
 }
 ui('studio').onlostpointercapture=()=>grab=null
 for(const [index,id] of ['slotA','slotB'].entries()){
@@ -83291,22 +83297,34 @@ function showroom(){
   model.rotation.set(0,spin+.08*sin(elapsed),0)
   platform.position.y=category?(draft[1]>=3?-2.15:-1.88):[3,4].includes(draft[0])?-1.22:-1.51
   platform.scale.setScalar(category?.84:.68)
-  const top=ui('pilots').getBoundingClientRect().bottom+12
-  const bottom=ui('choices').getBoundingClientRect().top-10
-  const span=Math.max((category?5.55:3.85)*innerHeight/Math.max(90,bottom-top),(category?5.9:3.94)/camera.aspect)
+  const pilots=ui('pilots').getBoundingClientRect()
+  const choices=ui('choices').getBoundingClientRect()
+  const top=(rotated?viewHeight-pilots.left:pilots.bottom)+12
+  const bottom=(rotated?viewHeight-choices.right:choices.top)-10
+  const span=Math.max((category?5.55:3.85)*viewHeight/Math.max(90,bottom-top),(category?5.9:3.94)/camera.aspect)
   const distance=span*1.54
   camera.fov=36
   camera.position.set(0,distance*.19,distance)
   camera.lookAt(0,0,0)
-  camera.setViewOffset(innerWidth,innerHeight,0,(innerHeight-top-bottom)/2,innerWidth,innerHeight)
+  camera.setViewOffset(viewWidth,viewHeight,0,(viewHeight-top-bottom)/2,viewWidth,viewHeight)
   renderer.render(studioScene,camera)
   camera.clearViewOffset()
 }
 function resize(){
-  portrait=innerWidth/innerHeight<=.8
-  camera.aspect=innerWidth/innerHeight
+  if(rotated!==(innerHeight>innerWidth)){
+    drag=null
+    calibrate()
+  }
+  rotated=innerHeight>innerWidth
+  viewWidth=Math.max(innerWidth,innerHeight)
+  viewHeight=Math.min(innerWidth,innerHeight)
+  Object.assign(document.body.style,{
+    width:viewWidth+'px',height:viewHeight+'px',
+    transform:rotated?'translateX('+viewHeight+'px) rotate(90deg)':'none'
+  })
+  camera.aspect=viewWidth/viewHeight
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))
-  renderer.setSize(innerWidth,innerHeight)
+  renderer.setSize(viewWidth,viewHeight)
 }
 resize()
 window.addEventListener('resize',resize)
@@ -83347,20 +83365,20 @@ function draw(delta){
   streaks.visible=jets.visible||hit>0
   boat.visible=true
   if(intro){
-    boat.position.set(portrait?0:camera.aspect*1.34,portrait?1.64:-.26+.1*sin(elapsed*2),0)
+    boat.position.set(camera.aspect*1.34,-.26+.1*sin(elapsed*2),0)
     boat.rotation.set(.04,-.46+.11*sin(elapsed),-.07)
-    camera.position.set(0,1,portrait?7.4:6.25)
+    camera.position.set(0,1,6.25)
     camera.lookAt(0,0,0)
   }else{
     const heading=Math.atan((dx(6)-dx(-6))/12)
     const turn=Math.atan(dx(24)/24)-heading
     boat.rotation.y=Math.PI-heading
     boat.position.set(steerX,steerY,0)
-    camera.position.set(steerX*(portrait?.86:.63)+dx(-10)*.77,3.36+steerY*(steerY<0?.82:.57),portrait?10.2:9.6)
-    camera.lookAt(steerX*(portrait?.62:.32)+dx(14)*.83,1.21+steerY*(steerY<0?.72:.42)+dy(17)*.32,-14)
+    camera.position.set(steerX*.63+dx(-10)*.77,3.36+steerY*(steerY<0?.82:.57),9.6)
+    camera.lookAt(steerX*.32+dx(14)*.83,1.21+steerY*(steerY<0?.72:.42)+dy(17)*.32,-14)
     camera.rotateZ(T.MathUtils.clamp(turn*.32,-.14,.14))
   }
-  const lens=(portrait?77:60)+(boost>0?10:0)
+  const lens=60+(boost>0?10:0)
   camera.fov=intro||delta===0?lens:camera.fov+(lens-camera.fov)*(1-Math.exp(-delta*6))
   camera.updateProjectionMatrix()
   renderer.render(scene,camera)
